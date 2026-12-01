@@ -132,7 +132,7 @@ std::pair<int, double> Orderbook::handle_order(OrderType type, int order_quantit
         }
     } else if (type == OrderType::limit) {
         if (side == Side::buy) {
-            if (best_quote(BookSide::ask) <= price) {
+            if (!m_asks.empty() && best_quote(BookSide::ask) <= price) {
                 auto fill = fill_order(m_asks, OrderType::limit, Side::buy, order_quantity, price, units_transacted, total_value);
                 if (order_quantity > 0)
                     add_order(order_quantity, price, BookSide::bid);
@@ -142,7 +142,7 @@ std::pair<int, double> Orderbook::handle_order(OrderType type, int order_quantit
                 return std::make_pair(units_transacted, total_value);
             }
         } else { // Side::sell
-            if (best_quote(BookSide::bid) >= price) {
+            if (!m_bids.empty() && best_quote(BookSide::bid) >= price) {
                 auto fill = fill_order(m_bids, OrderType::limit, Side::sell, order_quantity, price, units_transacted, total_value);
                 if (order_quantity > 0)
                     add_order(order_quantity, price, BookSide::ask);
@@ -161,9 +161,9 @@ std::pair<int, double> Orderbook::handle_order(OrderType type, int order_quantit
 // Returns the best quote (price) for the given book side
 double Orderbook::best_quote(BookSide side) {
     if (side == BookSide::bid) {
-        return m_bids.begin()->first;
+        return m_bids.empty() ? 0.0 : m_bids.begin()->first;
     } else if (side == BookSide::ask) {
-        return m_asks.begin()->first;
+        return m_asks.empty() ? 0.0 : m_asks.begin()->first;
     } else {
         return 0.0;
     }
@@ -269,7 +269,12 @@ void Orderbook::print() {
     // Print bid-ask spread (in basis points)
     double best_ask = best_quote(BookSide::ask);
     double best_bid = best_quote(BookSide::bid);
-    cout << "\n\033[1;33m" << "======  " << 10000 * (best_ask - best_bid) / best_bid << "bps  ======\033[0m\n\n";
+    if (!m_asks.empty() && !m_bids.empty() && best_bid != 0.0) {
+        cout << "\n\033[1;33m" << "======  " << 10000 * (best_ask - best_bid) / best_bid
+             << "bps  ======\033[0m\n\n";
+    } else {
+        cout << "\n======  No spread  ======\n\n";
+    }
 
     print_leg(m_bids, BookSide::bid);
     cout << "==============================\n\n\n";

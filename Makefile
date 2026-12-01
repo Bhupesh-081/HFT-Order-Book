@@ -24,6 +24,9 @@ BENCHMARK_OBJ = $(BENCHMARK_SRC:.cpp=.o)
 TARGET = main
 UNIT_TEST_TARGET = unit_tests
 BENCHMARK_TARGET = benchmark_orderbook
+DESKTOP_TARGET = orderbook_gui
+DESKTOP_OBJ = ./src/desktop.o ./src/helpers.o ./src/orderbook.o
+X11_LIBS ?= -lX11
 
 # Default build all
 all: $(TARGET) $(UNIT_TEST_TARGET) $(BENCHMARK_TARGET)
@@ -40,14 +43,22 @@ $(UNIT_TEST_TARGET): $(UNIT_TEST_OBJ)
 $(BENCHMARK_TARGET): $(BENCHMARK_OBJ)
 	$(CC) $(CURRENT_CFLAGS) -o $@ $(BENCHMARK_OBJ)
 
+# Optional native desktop build
+gui: $(DESKTOP_TARGET)
+
+$(DESKTOP_TARGET): $(DESKTOP_OBJ)
+	$(CC) $(CURRENT_CFLAGS) $(LDFLAGS) -o $@ $(DESKTOP_OBJ) $(X11_LIBS)
+
+src/desktop.o: include/orderbook.hpp include/order.hpp include/enums.hpp include/helpers.hpp
+
 # Compile rule for .o from .cpp
 %.o: %.cpp
-	$(CC) $(CURRENT_CFLAGS) -c $< -o $@
+	$(CC) $(CPPFLAGS) $(CURRENT_CFLAGS) -c $< -o $@
 
 # Clean up
 clean:
-	rm -f $(OBJ) $(UNIT_TEST_OBJ) $(BENCHMARK_OBJ) \
-		  $(TARGET) $(UNIT_TEST_TARGET) $(BENCHMARK_TARGET)
+	rm -f $(OBJ) $(UNIT_TEST_OBJ) $(BENCHMARK_OBJ) $(DESKTOP_OBJ) \
+		  $(TARGET) $(UNIT_TEST_TARGET) $(BENCHMARK_TARGET) $(DESKTOP_TARGET)
 
 # Phony target to prevent filename conflict
-.PHONY: clean
+.PHONY: all gui clean

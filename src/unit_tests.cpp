@@ -179,12 +179,35 @@ void test_modify_and_delete_order() {
     cout << "test_modify_and_delete_order passed!" << endl;
 }
 
+void test_empty_book_and_replenishment() {
+    for (const auto side : {Side::buy, Side::sell}) {
+        Orderbook book(false);
+        const auto bookSide = side == Side::buy ? BookSide::bid : BookSide::ask;
+        const auto opposite = side == Side::buy ? Side::sell : Side::buy;
+        assert(book.best_quote(bookSide) == 0.0);
+
+        auto [filled, value] = book.handle_order(OrderType::limit, 5, side, 100.0);
+        assert(filled == 0 && value == 0.0);
+        assert(book.best_quote(bookSide) == 100.0);
+
+        auto [marketFill, marketValue] = book.handle_order(OrderType::market, 7, opposite);
+        assert(marketFill == 5 && marketValue == 500.0);
+        assert(book.best_quote(bookSide) == 0.0);
+
+        auto [refill, refillValue] = book.handle_order(OrderType::limit, 3, side, 101.0);
+        assert(refill == 0 && refillValue == 0.0);
+        assert(book.best_quote(bookSide) == 101.0);
+    }
+    cout << "test_empty_book_and_replenishment passed!" << endl;
+}
+
 // Main function to run all tests
 int main() {
     test_add_order();
     test_execute_market_order();
     test_execute_limit_order();
     test_best_quote();
+    test_empty_book_and_replenishment();
     test_small_market_order_best_ask();
     test_modify_and_delete_order();
 

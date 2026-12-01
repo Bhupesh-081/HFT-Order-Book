@@ -40,6 +40,24 @@ To compile and run the program, follow these steps:
 4. Run the program with `./main`
 5. (Optional) Run unit tests with `./unit_tests`
 
+### C++ desktop UI
+
+On Linux, install the X11 development package (`libx11-dev` on Debian/Ubuntu).
+Run the application in an X11 or XWayland desktop session.
+
+```sh
+make gui
+./orderbook_gui
+```
+
+The window opens with sample liquidity. Use `./orderbook_gui --empty` to
+start from an empty book. Choose Buy or Sell and Limit or Market, enter the
+quantity and any limit price, then submit. The ticket shows fill quantity,
+average execution price, and whether any remainder rests or goes unfilled.
+The bid and ask tables update after each submission. Scroll over either table
+to view more levels. Use Tab to move between ticket controls and Enter to
+activate a button or submit from an input field.
+
 ***
 
 ## Screenshots
