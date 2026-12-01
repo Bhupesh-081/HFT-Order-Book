@@ -15,10 +15,6 @@ This C++ project simulates a basic orderbook, a key component in financial tradi
 * Unit tests
 
 ***
-## Demo Video
-You can watch a demo of the project in action [here](https://www.youtube.com/watch?v=E2y5wiBO1oE).
-[![Demo video](https://img.youtube.com/vi/E2y5wiBO1oE/0.jpg)](https://www.youtube.com/watch?v=E2y5wiBO1oE)
-***
 
 ## Design
 
@@ -34,8 +30,8 @@ The project is designed using Object-Oriented Programming (OOP) principles. It i
 
 To compile and run the program, follow these steps:
 
-1. Clone the repo: ``https://github.com/engineswap/cpp-orderbook.git``
-2. ``cd cpp-orderbook``
+1. Clone the repo: ``https://github.com/Bhupesh-081/HFT-Order-Book.git``
+2. ``cd HFT-Order-Book``
 3. Compile the program using `make` 
 4. Run the program with `./main`
 5. (Optional) Run unit tests with `./unit_tests`
